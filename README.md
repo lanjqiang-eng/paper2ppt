@@ -2,11 +2,43 @@
 
 把科研论文整理成可逐图核查的中文精读 PPT。每张图先说明怎么看，再按面板总结正文里的实验发现。演讲者备注保留原文位置，末页列出图表覆盖情况与缺失附件。
 
-## 使用
+## 一句话安装
 
-将本仓库作为名为 `paper2ppt` 的 skill 导入支持 SKILL.md 的智能体，使用能读取 PDF、处理补充附件并写出 PPTX 的运行环境。上传论文及补充文件，然后输入：
+选择自己的平台，复制对应指令一次。若客户端要求上传或确认，请按界面操作。
 
-> 用 paper2ppt 将这篇论文做成中文精读 PPT。覆盖主图、主表、附图和附表。按面板对应正文结论，把原文位置写进演讲者备注，最后列出缺失材料。
+### WorkBuddy
+
+```text
+请帮我导入 paper2ppt 自定义技能，技能包是 https://github.com/lanjqiang-eng/paper2ppt/archive/refs/heads/main.zip，如需手动上传，请引导我进入「专家·技能·连接器 → 技能 → 添加技能 → 上传技能」，完成后确认它出现在「已安装」中。
+```
+
+### 豆包工作
+
+```text
+请从 https://github.com/lanjqiang-eng/paper2ppt 导入名为 paper2ppt 的个人技能，保留 SKILL.md 和 scripts 目录；如需本地文件，请打开技能导入入口并提示我选择技能包，完成后确认可在「更多技能」中调用。
+```
+
+### Kimi 网页版
+
+```text
+/skill-creator 请按 https://github.com/lanjqiang-eng/paper2ppt 中的 SKILL.md 创建名为 paper2ppt 的个人技能；如果读不到仓库，请提示我上传 SKILL.md 和 scripts/jats_index.py。
+```
+
+### Codex（带 skill-installer 的客户端）
+
+```text
+$skill-installer 请从 https://github.com/lanjqiang-eng/paper2ppt 的 main 分支安装 paper2ppt，技能路径为仓库根目录（.），安装名为 paper2ppt，完成后报告安装位置。
+```
+
+## 通用使用指令
+
+上传论文 PDF 和已有补充材料，选择能导出 .pptx 的任务模式，再复制下面整行。
+
+```text
+用 paper2ppt 把这篇论文做成中文精读 PPT。覆盖全部主图、主表、附图和附表。每张图先解释怎么看，再总结正文中引用它的实验发现；涉及多个面板时，把结论对应到 A、B、C。原文位置放在演讲者备注，最后列出图表覆盖清单和缺失材料。
+```
+
+[下载技能 ZIP](https://github.com/lanjqiang-eng/paper2ppt/archive/refs/heads/main.zip) · [WorkBuddy 技能说明](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market) · [豆包工作介绍](https://www.feishu.cn/content/article/7677519271848610746) · [Kimi 技能说明](https://www.kimi.com/help/plugins-and-skills/what-are-skills) · [Codex 安装器说明](https://github.com/openai/skills/blob/main/skills/.system/skill-installer/SKILL.md)
 
 ## 已验证案例
 
