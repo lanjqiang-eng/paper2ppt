@@ -59,3 +59,9 @@ python3 scripts/jats_index.py article.xml > index.json
 > 用 paper2ppt 把这篇论文做成中文精读 PPT，同时生成 Obsidian 和腾讯 ima 知识包，保留原图、逐面板结论、原文位置及缺失材料清单。
 
 只想做笔记时，把要求改为「只生成知识包」。解压 ZIP，把整个论文文件夹放入 Obsidian 仓库，Markdown 通过相对路径引用同目录下 assets 文件夹中的图片。使用 ima 时，导入包内已嵌图的精读 PDF，按需再导入 Markdown。已手动安装旧版的客户端请更新整个技能目录。
+
+## 图像质量核查
+
+新版包含跨平台脚本 `scripts/figure_guard.py`。执行环境需要 PyMuPDF、Pillow 和 python-pptx。更新时导入完整技能包。用法与清单示例见 [图像质量说明](references/figure-quality.md)。
+
+> 使用 paper2ppt 生成 PPT，运行 figure_guard.py 的 place 和 check，汇报全图数、原始像素、放置 PPI 和异常项。不能执行时说明哪些检查未完成。

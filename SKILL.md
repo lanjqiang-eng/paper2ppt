@@ -22,6 +22,8 @@ Produce the actual PPTX. Default to Chinese, 16:9, main items in paper order fol
 
 ## Compose and check
 
+For every deck containing figures, follow [figure-quality.md](references/figure-quality.md). Place original masters with scripts/figure_guard.py and audit the saved PPTX against the expected placements before delivery. Apply the same masters to knowledge exports.
+
 - Default to one figure/table per slide; split dense material. Use an evidence-supported headline, original graphic or table, short Chinese reading guide explaining panels/axes/groups, and 1–3 concise author findings with panel labels. Use editable text. Give an accessible citation in the footer (author, year, DOI or source filename, exact object). Put detailed paraphrased caption and evidence locators in speaker notes; use a continuation slide if notes are unavailable.
 - End with a compact coverage index when processing the full paper. List slide numbers, missing or ambiguous items and unchecked source files. Keep working intermediates internal unless requested.
 - Render the deck to preview at presentation size. Check margins, crop, legibility and retained labels. Reopen PPTX and verify notes and slide count; cross-check register versus deck, verify every numerical claim, figure number, source location and all spreadsheet excerpts. Report actual item coverage and unresolved items on delivery. If a check cannot be run, identify it.
