@@ -1,0 +1,14 @@
+interface:
+  display_name: Paper2PPT
+  short_description: Build figure-by-figure research slides with traceable evidence
+  default_prompt: Use $paper2ppt to turn this article and its supplements into Chinese
+    slides with original figures, tables, captions and traceable findings.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

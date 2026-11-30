@@ -1,0 +1,27 @@
+---
+name: paper2ppt
+description: Turn research papers and supplementary files into editable, figure-by-figure PowerPoint decks with original visuals, Chinese legends, panel-specific findings and traceable full-text evidence. Use for 论文精读、科研文献图表提取、附图附表整理、文献汇报PPT.
+---
+
+# Paper2PPT
+
+Produce the actual PPTX. Default to Chinese, 16:9, main items in paper order followed by Extended Data and supplements. Follow requested selections, language and templates. Use the host presentation workflow or python-pptx.
+
+## Collect and index
+
+1. Identify the article and version by DOI/title. Use supplied material first. When given an article link or incomplete supplements, check the matching publisher or PMC article's supplementary listing if accessible. Record missing files and still process available materials. Read supplied supplementary PDFs, spreadsheets (inventory each worksheet), DOCX and archive contents. Retain source filenames and DOI.
+2. Build a working register of source, canonical printed label, type, panel, asset/page/sheet, caption, body mentions and final slide numbers/status. Keep Figure 1, Extended Data Fig. 1 and Fig. S1 distinct. Cross-check references against captions, supplementary contents and files in both directions. Track multiple tables within one file. Treat source data linked to a figure as supporting data unless separately labelled.
+3. Prefer JATS/HTML figure assets, tables and linked cross-references. For JATS run `python scripts/jats_index.py article.xml > index.json` relative to this skill. The script yields tagged objects and paragraphs referring to their IDs. Supplement containers and text-only citations still require inspection. For PDF-only material extract page-aware text and render source pages. OCR image-only pages and verify uncertain labels visually.
+
+## Extract evidence per item
+
+- Prefer the publisher's full-resolution figure. Otherwise crop a rendered page at sufficient resolution to retain axis labels, panel letters, legends and scale bars. Inspect crop versus page; illustrations assembled from vector labels and raster layers require rendering together. Keep full multi-panel figure and add labelled detail slides when needed.
+- Search the *whole* article for each identifier including abbreviations, ranges, grouped references and panel suffixes (e.g. “Figs. 2b–d and S3a”). Check textual mentions even with structured markup. Search supplement text when present. Exclude matches in bibliography and the object's own caption. Read the citing sentence, its paragraph and adjacent sentences when needed to resolve comparison, pronoun or method. Assign findings only to panels actually supported; explicitly identify evidence jointly attributed to several figures. Distinguish reported results from discussion hypotheses.
+- For each evidence statement retain source section, page/paragraph or sheet/range, panel and a short identifying phrase where useful. If no independent textual mention exists, label “仅据图注” or “仅据表注”. Prefer “未报告” over guessed sample sizes, significance or causality. For organoid work preserve model, comparator, perturbation, readout and unit of replication when reported.
+- Extract table headers, units, footnotes, group hierarchy and values; check against source. Use editable native tables where feasible. Split long tables with repeated headers. For large supplementary workbooks show schema, dimensions, labelled excerpt/selection rule, and link or deliver the original full table alongside the deck; avoid presenting a sample as the complete table. Keep supplementary files local when supplied privately.
+
+## Compose and check
+
+- Default to one figure/table per slide; split dense material. Use an evidence-supported headline, original graphic or table, short Chinese reading guide explaining panels/axes/groups, and 1–3 concise author findings with panel labels. Use editable text. Give an accessible citation in the footer (author, year, DOI or source filename, exact object). Put detailed paraphrased caption and evidence locators in speaker notes; use a continuation slide if notes are unavailable.
+- End with a compact coverage index when processing the full paper. List slide numbers, missing or ambiguous items and unchecked source files. Keep working intermediates internal unless requested.
+- Render the deck to preview at presentation size. Check margins, crop, legibility and retained labels. Reopen PPTX and verify notes and slide count; cross-check register versus deck, verify every numerical claim, figure number, source location and all spreadsheet excerpts. Report actual item coverage and unresolved items on delivery. If a check cannot be run, identify it.
