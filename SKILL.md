@@ -1,6 +1,6 @@
 ---
 name: paper2ppt
-description: Turn research papers and supplementary files into editable, figure-by-figure PowerPoint decks with original visuals, Chinese legends, panel-specific findings and traceable full-text evidence. Use for 论文精读、科研文献图表提取、附图附表整理、文献汇报PPT.
+description: Turn research papers and supplementary files into editable, figure-by-figure PowerPoint decks with original visuals, Chinese legends, panel-specific findings and traceable full-text evidence. Optionally preserve the analysis as Markdown with local figures for Obsidian or an illustrated PDF for Tencent ima. Use for 论文精读、科研文献图表提取、附图附表整理、文献汇报PPT.
 ---
 
 # Paper2PPT
@@ -25,3 +25,7 @@ Produce the actual PPTX. Default to Chinese, 16:9, main items in paper order fol
 - Default to one figure/table per slide; split dense material. Use an evidence-supported headline, original graphic or table, short Chinese reading guide explaining panels/axes/groups, and 1–3 concise author findings with panel labels. Use editable text. Give an accessible citation in the footer (author, year, DOI or source filename, exact object). Put detailed paraphrased caption and evidence locators in speaker notes; use a continuation slide if notes are unavailable.
 - End with a compact coverage index when processing the full paper. List slide numbers, missing or ambiguous items and unchecked source files. Keep working intermediates internal unless requested.
 - Render the deck to preview at presentation size. Check margins, crop, legibility and retained labels. Reopen PPTX and verify notes and slide count; cross-check register versus deck, verify every numerical claim, figure number, source location and all spreadsheet excerpts. Report actual item coverage and unresolved items on delivery. If a check cannot be run, identify it.
+
+## Knowledge-base export
+
+When the user requests a knowledge package, follow [knowledge-base.md](references/knowledge-base.md) and run the bundled exporter on the reviewed register. Preserve figure, panel and evidence links across outputs.

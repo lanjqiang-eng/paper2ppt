@@ -15,7 +15,7 @@
 ### 豆包工作
 
 ```text
-请从 https://github.com/lanjqiang-eng/paper2ppt 导入名为 paper2ppt 的个人技能，保留 SKILL.md 和 scripts 目录；如需本地文件，请打开技能导入入口并提示我选择技能包，完成后确认可在「更多技能」中调用。
+请从 https://github.com/lanjqiang-eng/paper2ppt 导入名为 paper2ppt 的个人技能，保留 SKILL.md、references 和 scripts 目录；如需本地文件，请打开技能导入入口并提示我选择技能包，完成后确认可在「更多技能」中调用。
 ```
 
 ### Kimi 网页版
@@ -53,3 +53,9 @@ python3 scripts/jats_index.py article.xml > index.json
 ```
 
 脚本依赖 Python 标准库，按 XML 对象 ID 汇总图注与引用段落。纯文本图号、跨面板引用、附表工作簿和 PDF 裁图由智能体结合原文核对。PPT 制作流程见 [SKILL.md](SKILL.md)。
+
+## 保存到 Obsidian 或腾讯 ima
+
+> 用 paper2ppt 把这篇论文做成中文精读 PPT，同时生成 Obsidian 和腾讯 ima 知识包，保留原图、逐面板结论、原文位置及缺失材料清单。
+
+只想做笔记时，把要求改为「只生成知识包」。解压 ZIP，把整个论文文件夹放入 Obsidian 仓库，Markdown 通过相对路径引用同目录下 assets 文件夹中的图片。使用 ima 时，导入包内已嵌图的精读 PDF，按需再导入 Markdown。已手动安装旧版的客户端请更新整个技能目录。
