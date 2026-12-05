@@ -5,7 +5,7 @@ description: Turn research papers and supplementary files into editable, figure-
 
 # Paper2PPT
 
-Produce the actual PPTX. Default to Chinese, 16:9, main items in paper order followed by Extended Data and supplements. Follow requested selections, language and templates. Use the host presentation workflow or python-pptx.
+Produce the actual PPTX. Default to Chinese, 16:9, main items in paper order followed by Extended Data and supplements. Follow requested selections, language and templates. Use the bundled standard build in [standard-build.md](references/standard-build.md) for PPT and knowledge packages on every host. The agent prepares a reviewed register; the scripts own layout, placement, notes, export and structural validation.
 
 ## Collect and index
 
