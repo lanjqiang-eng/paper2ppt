@@ -37,3 +37,6 @@ For every deck containing figures, follow [figure-quality.md](references/figure-
 ## Knowledge-base export
 
 When the user requests a knowledge package, follow [knowledge-base.md](references/knowledge-base.md) and run the bundled exporter on the reviewed register. Preserve figure, panel and evidence links across outputs.
+
+### 阅读清单
+为每篇论文在 evidence register 的 `bibliography` 中填写原文 `title`、第一署名作者 `first_author`、期刊或报告来源 `journal`、发表年份 `year` 和已核实的 `doi`。内置 build 和 batch 在每篇成品保存后更新同一份《论文阅读清单.md》。若有 --vault 或 PAPER2PPT_VAULT，写到该库根目录；否则用 PAPER2PPT_LIBRARY 指定的目录，默认 ~/.paper2ppt。用户问“读过多少篇”或“看阅读清单”时直接展示清单及总数。跨设备续用时携带同一份 Markdown。回填旧材料时核实成品及题录，调用 scripts/reading_list.py 的 record(meta, root)，同一 DOI 的多个版本计一次。未知字段写“待核实”。

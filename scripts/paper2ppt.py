@@ -1,6 +1,7 @@
 """Build the standard paper2ppt outputs from one reviewed evidence register."""
 import argparse
 import json
+import sqlite3
 import sys
 import tempfile
 import textwrap
@@ -68,7 +69,7 @@ def inspect_pdf(path, output):
         json.dump(dict(source=path.name, pages=pages), handle, ensure_ascii=False, indent=2)
 
 
-def build(register, target, mode):
+def build(register, target, mode, vault=None):
     from pptx import Presentation
     from pptx.util import Inches, Pt
     from pptx.dml.color import RGBColor
@@ -172,6 +173,11 @@ def build(register, target, mode):
                     raise ValueError("Invalid knowledge archive")
         (result/"quality.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
         result.rename(target)
+    from reading_list import directory, record
+    try:
+        record({"title": data["title"], **data.get("bibliography", {})}, directory(vault))
+    except (OSError, ValueError, sqlite3.Error) as error:
+        print(f"Outputs saved. Reading list update failed: {error}", file=sys.stderr)
 
 
 if __name__ == "__main__":

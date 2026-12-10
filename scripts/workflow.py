@@ -109,7 +109,7 @@ def batch(registers, target, mode, vault, folder, tags):
             used.add(slug.casefold())
             row.update(id=slug, title=data["title"])
             dest = target / slug
-            build(register, dest, mode)
+            build(register, dest, mode, vault=vault)
             row.update(status="已生成", output=str(dest.resolve()))
             if vault and mode != "ppt":
                 row["status"] = "待归档"
