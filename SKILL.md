@@ -1,11 +1,17 @@
 ---
 name: paper2ppt
-description: Turn research papers and supplementary files into editable, figure-by-figure PowerPoint decks with original visuals, Chinese legends, panel-specific findings and traceable full-text evidence. Optionally preserve the analysis as Markdown with local figures for Obsidian or an illustrated PDF for Tencent ima. Use for 论文精读、科研文献图表提取、附图附表整理、文献汇报PPT.
+description: Turn research papers and supplementary files into editable, figure-by-figure PowerPoint decks with original visuals, Chinese legends, panel-specific findings and traceable full-text evidence. Optionally preserve the analysis as Markdown with local figures for Obsidian or an illustrated PDF for Tencent ima. Use for one or many attached papers, journal club slides, or filing illustrated notes. Recognize ordinary Chinese requests such as “这几篇帮我过一遍，组会用”, “一篇做一份”, “图都讲一下”, “顺手放进我的黑曜石/Obsidian”.
 ---
 
 # Paper2PPT
 
 Produce the actual PPTX. Default to Chinese, 16:9, main items in paper order followed by Extended Data and supplements. Follow requested selections, language and templates. Use the bundled standard build in [standard-build.md](references/standard-build.md) for PPT and knowledge packages on every host. The agent prepares a reviewed register; the scripts own layout, placement, notes, export and structural validation.
+
+## Interpret the request and route every attachment
+
+Infer outputs from the whole request and conversation, including follow-ups like “这两篇也一样”. Use Chinese figure-by-figure PPT for a paper presentation or group meeting, notes for a knowledge-only request, and both when slides and notes/filing are requested. Preserve explicit scope and exclusions. A skill name or template is optional. A general question about a paper can be answered directly.
+
+For multiple uploads or local filing, follow [batch and filing](references/batch-and-filing.md). Enumerate every attachment before starting the first paper. Create one independent result and status per primary paper. Assign supplements using identifiers and contents. If a grouping is ambiguous, continue the identifiable papers and report the unresolved file. Default to separate outputs even for “都弄一下”; create a combined deck only when requested.
 
 ## Collect and index
 

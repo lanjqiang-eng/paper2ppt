@@ -1,8 +1,7 @@
 interface:
   display_name: Paper2PPT
-  short_description: Build figure-by-figure research slides with traceable evidence
-  default_prompt: Use $paper2ppt to turn this article and its supplements into Chinese
-    slides with original figures, tables, captions and traceable findings.
+  short_description: 单篇或多篇论文逐图精读，生成组会 PPT 和可归档的 Obsidian 笔记
+  default_prompt: 帮我把这几篇逐图讲清楚，组会用，一篇一份，笔记也存进我的 Obsidian。
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
 policy:
