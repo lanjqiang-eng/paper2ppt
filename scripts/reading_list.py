@@ -19,7 +19,7 @@ def cell(value):
     return html.escape(" ".join(str(value or "待核实").split()), quote=False).replace("|", "&#124;")
 
 
-def record(meta, root):
+def row(meta):
     title = cell(meta["title"])
     if title == "待核实":
         raise ValueError("Missing paper title")
@@ -27,6 +27,14 @@ def record(meta, root):
     doi = str(meta.get("doi") or "").strip().lower().removeprefix("https://doi.org/")
     if doi and any(c.isspace() or c in '<>|' for c in doi):
         raise ValueError("Invalid DOI")
+    return fields, doi
+
+
+def record(meta, root):
+    return record_many([meta], root)
+
+
+def record_many(papers, root):
     root.mkdir(parents=True, exist_ok=True)
     output = root / NAME
     # Serialize read-modify-write across simultaneous desktop jobs on Windows and Unix.
@@ -46,13 +54,26 @@ def record(meta, root):
                 if len(values) != 4:
                     raise ValueError(f"Unexpected reading list row: {line}")
                 rows.append((values, key.removesuffix(" -->")))
-        for i, (old, key) in enumerate(rows):
-            if (doi and key == doi) or (not (doi and key) and old[0].casefold() == title.casefold()
-                                       and (old[3] == fields[3] or "待核实" in (old[3], fields[3]))):
+        by_doi = {key: i for i, (_, key) in enumerate(rows) if key}
+        by_title = {(v[0].casefold(), v[3]): i for i, (v, _) in enumerate(rows)}
+        for meta in papers:
+            fields, doi = row(meta)
+            title, year = fields[0].casefold(), fields[3]
+            i = by_doi.get(doi)
+            if i is None:
+                i = by_title.get((title, year), by_title.get((title, "待核实")))
+                if i is not None and doi and rows[i][1] and rows[i][1] != doi:
+                    i = None
+            if i is None:
+                i = len(rows)
+                rows.append((fields, doi))
+            else:
+                old, key = rows[i]
+                by_title.pop((old[0].casefold(), old[3]), None)
                 rows[i] = ([a if a != "待核实" else b for a, b in zip(fields, old)], doi or key)
-                break
-        else:
-            rows.append((fields, doi))
+            by_title[(title, rows[i][0][3])] = i
+            if doi:
+                by_doi[doi] = i
         rows.sort(key=lambda pair: (-(int(pair[0][3]) if pair[0][3].isdigit() else 0), pair[0][1].casefold(), pair[0][0]))
         lines = ["# 论文阅读清单", "", MARK, "", f"已生成精读材料的文献共 **{len(rows)} 篇**。", "",
                  HEADER, "| --- | --- | --- | --- |"]

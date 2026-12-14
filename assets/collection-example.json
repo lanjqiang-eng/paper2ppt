@@ -1,0 +1,61 @@
+{
+  "inputs": {
+    "main": "替换为本篇编号"
+  },
+  "title": "示例标题",
+  "short_title": "肠癌类器官共培养与临床队列",
+  "bibliography": {
+    "title": "Original paper title",
+    "first_author": "Example Author",
+    "family_name": "Author",
+    "year": 2025,
+    "journal": "Example journal",
+    "doi": ""
+  },
+  "citation": "作者、年份、期刊、DOI 和原文版本",
+  "model": "肠癌类器官共培养",
+  "topic": "肠癌类器官研究/共培养",
+  "related_topics": [
+    "肠癌类器官研究/队列研究"
+  ],
+  "tags": [
+    "肠癌",
+    "共培养",
+    "队列"
+  ],
+  "takeaway": "一两句有原文依据的发现与局限。",
+  "summary": "研究问题、设计、主要发现与限制。",
+  "expected": [
+    "图 1",
+    "附表 S1"
+  ],
+  "items": [
+    {
+      "label": "图 1",
+      "guide": "A、B 的读图方法和比较组。",
+      "findings": "按面板概括结果和证据边界。",
+      "source": "PDF 第 2 页图注，Results 第 1 段",
+      "art": [
+        {
+          "page": 2,
+          "clip": [
+            30,
+            50,
+            560,
+            420
+          ],
+          "verified": false
+        }
+      ],
+      "enlarge": true
+    },
+    {
+      "label": "附表 S1",
+      "guide": "表格用途。",
+      "findings": "仅概括正文提及的结果。",
+      "source": "补充材料目录页",
+      "missing": "缺少原始工作簿。"
+    }
+  ],
+  "coverage": "列出应有、实际与缺失图表及材料。"
+}

@@ -39,6 +39,14 @@ def export(register, output, include_pdf=False):
                 dest = root / "assets" / f"item-{n:03}-{j}{asset.suffix.lower()}"
                 dest.write_bytes(asset.read_bytes())
                 add("image", dest.relative_to(root).as_posix())
+            if item.get("table"):
+                rows = item["table"]
+                table = ["| " + " | ".join(str(c).replace("|", "&#124;").replace("\n", " ") for c in row)
+                         + " |" for row in rows]
+                table.insert(1, "|" + " --- |" * len(rows[0]))
+                add("text", "\n".join(table))
+            if item.get("missing"):
+                add("text", "缺失材料　" + item["missing"])
             for label, key in [("读图说明", "guide"), ("正文证据", "findings"), ("原文位置", "source")]:
                 add("text", label + "　" + item[key].strip() if item[key].strip() else "")
         add("heading", "覆盖清单与缺失材料")

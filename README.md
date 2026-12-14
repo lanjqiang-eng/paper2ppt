@@ -1,56 +1,77 @@
 # paper2ppt
 
-把科研论文整理成可逐图核查的中文精读 PPT。每张图先说明怎么看，再按面板总结正文里的实验发现。演讲者备注保留原文位置，末页列出图表覆盖情况与缺失附件。
+把单篇论文或整个文件夹做成中文精读 PPT，按主要研究模型生成可检索的 Obsidian 文献库。每篇论文独立保存，图表解读和原文位置同时出现在笔记与 PPT 备注中。
 
-## 多篇论文与 Obsidian
+[下载完整技能包](https://github.com/lanjqiang-eng/paper2ppt/archive/refs/heads/main.zip) · [工作流与模型接口](references/collection.md) · [分类配置](references/topics.json) · [高清图质检](references/figure-quality.md)
 
-日常用法：**这几篇都帮我过一遍，组会上讲，一篇一份，笔记放进我的 Obsidian 类器官目录。** 已安装旧版的客户端请从本仓库重新导入完整技能。首次归档需指定本机已有的库路径和库内目录，之后可复用。每篇有独立的 PPT、笔记包和任务状态；仅支持下载的客户端可交付每篇 ZIP。见[批量处理与归档](references/batch-and-filing.md)。
+## 复制一句话试用
 
-## 跨平台标准构建
+将对应的一行发给能运行本地脚本的智能体，如 WorkBuddy 或 Codex。仅支持上传的宿主可用完整压缩包，无法直写本机时选择便携库。
 
-WorkBuddy、豆包、Kimi 和 Codex 中的执行环境使用同一套 Python 工具。下载完整目录后，按 [固定工具链说明](references/standard-build.md) 安装 requirements.txt 所列版本。只复制提示词无法运行工具链。
-
-```text
-用 paper2ppt 标准模式处理这篇论文，生成中文精读 PPT 和 Obsidian 知识包；先运行 doctor 与 inspect，核对原文后使用 build --mode both，完成时列出图表覆盖情况及未验证项。
-```
-
-## 一句话安装
-
-选择自己的平台，复制对应指令一次。若客户端要求上传或确认，请按界面操作。
-
-### WorkBuddy
+### 1　安装
 
 ```text
-请帮我导入 paper2ppt 自定义技能，技能包是 https://github.com/lanjqiang-eng/paper2ppt/archive/refs/heads/main.zip，如需手动上传，请引导我进入「专家·技能·连接器 → 技能 → 添加技能 → 上传技能」，完成后确认它出现在「已安装」中。
+请从 https://github.com/lanjqiang-eng/paper2ppt 安装完整的 paper2ppt 技能，在独立 Python 3.12 环境中按 requirements.txt 安装依赖，运行 python scripts/paper2ppt.py doctor 和 python scripts/collection.py --help，报告实际验证结果。
 ```
 
-### 豆包工作
+### 2　更新
 
 ```text
-请从 https://github.com/lanjqiang-eng/paper2ppt 导入名为 paper2ppt 的个人技能，保留 SKILL.md、references 和 scripts 目录；如需本地文件，请打开技能导入入口并提示我选择技能包，完成后确认可在「更多技能」中调用。
+请把已安装的 paper2ppt 更新到 https://github.com/lanjqiang-eng/paper2ppt 的 main 最新版，先备份本地修改，保留我的文献库、阅读清单、分类配置、适配器和批次进度，更新依赖后运行 doctor 并验证文件夹入口。
 ```
 
-### Kimi 网页版
+### 3　单篇解读
+
+含 Obsidian
 
 ```text
-/skill-creator 请按 https://github.com/lanjqiang-eng/paper2ppt 中的 SKILL.md 创建名为 paper2ppt 的个人技能；如果读不到仓库，请提示我上传 SKILL.md 和 scripts/jats_index.py。
+用 paper2ppt 精读这篇论文，先让我选择 Obsidian 库，再生成高清中文 PPT 和图文笔记，按主要模型直接归档并更新阅读清单和专题索引。
 ```
 
-### Codex（带 skill-installer 的客户端）
+仅 PPT
 
 ```text
-$skill-installer 请从 https://github.com/lanjqiang-eng/paper2ppt 的 main 分支安装 paper2ppt，技能路径为仓库根目录（.），安装名为 paper2ppt，完成后报告安装位置。
+用 paper2ppt 把这篇论文逐图逐面板讲清楚，只做高清中文 PPT，备注写原文位置，最后列出覆盖清单和缺失材料，不写入 Obsidian。
 ```
 
-## 通用使用指令
-
-上传论文 PDF 和已有补充材料，选择能导出 .pptx 的任务模式，再复制下面整行。
+### 4　多篇文献解读及归档
 
 ```text
-用 paper2ppt 把这篇论文做成中文精读 PPT。覆盖全部主图、主表、附图和附表。每张图先解释怎么看，再总结正文中引用它的实验发现；涉及多个面板时，把结论对应到 A、B、C。原文位置放在演讲者备注，最后列出图表覆盖清单和缺失材料。
+用 paper2ppt 处理整个文件夹，先让我选 Obsidian 库和 PDF 目录，递归扫描并去重、配对补充材料，每篇出一份高清中文 PPT 和笔记，按主模型归档，关联其他专题，写带文献链接的专题综述，更新阅读清单并报告失败和缺失项。
 ```
 
-[下载技能 ZIP](https://github.com/lanjqiang-eng/paper2ppt/archive/refs/heads/main.zip) · [WorkBuddy 技能说明](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market) · [豆包工作介绍](https://www.feishu.cn/content/article/7677519271848610746) · [Kimi 技能说明](https://www.kimi.com/help/plugins-and-skills/what-are-skills) · [Codex 安装器说明](https://github.com/openai/skills/blob/main/skills/.system/skill-installer/SKILL.md)
+续跑
+
+```text
+用 paper2ppt 继续上次的批次，复用原来的工作目录和文献库，跳过已完成论文，优先修复失败项，接着处理其余论文，最后重建专题索引。
+```
+
+## 如何查看成果
+
+打开库内 **文献库/文献索引.md**，可以按作者、年份、论文题名和主题浏览。**论文阅读清单.md** 汇总已登记篇数，**文献题录.ris** 可导入 EndNote。题录仅包含已核实的作者，默认至少保留首位署名人。
+
+例如一项以共培养为主要模型、同时有临床队列验证的研究，存放在「肠癌类器官研究/共培养」。队列专题通过链接引用同一份笔记。专题按实际收录的论文建立，层级和关键词均可调整。
+
+- 文件名采用 `作者_年份_题目或概要_短编号`，同一篇的 PDF、PPT、笔记同名，附图和附表随文保存。
+- 先选库再扫描。工作区放在输入文件夹之外。无本地库时用便携库，保留完整目录和隐藏的管理记录。
+- PDF 原图优先按实际绘制对象提取，复合图默认 360 DPI 整体渲染。新入口要求每张图在幻灯片中的有效分辨率达到 200 PPI，检查完整性、位置、裁切、字节和笔记配图。源图低清风险另行标记，仍需对照原页确认完整性。
+- 批次保存分拣、解读、构建和归档状态。宿主可按批次续跑，执行中断时不会在后台自行唤醒。
+- 智能体阅读全文、配对附件、判断主要模型和核实证据。Python 负责可重复的工作。命令行 scan 只盘点，run 消费核实后的登记表。需要自动调用其他模型时，可接入指定的本地适配器，沿用同一套检验。
+
+## 脚本入口
+
+```sh
+python -m pip install -r requirements.txt
+python scripts/paper2ppt.py doctor
+python scripts/collection.py scan "/PDF目录" "/独立批次目录" --vault "/已选的Obsidian库"
+python scripts/collection.py status "/独立批次目录"
+```
+
+分组、解读、逐篇构建、续跑和专题综述见[完整示例](references/collection.md)。已有旧版登记表、ZIP、只做笔记或腾讯 ima 请看[兼容入口](references/batch-and-filing.md)与[构建说明](references/standard-build.md)。
+
+## 实测范围
+
+三篇既有论文用原 PDF 重新提取图片，复用已核对的解读记录，完成批量归档。共 89 页、39 张母图、72 次图片放置，显示分辨率均达到 200 PPI。一个复合图检测到两个低清图层并在质量记录中提示。111 个本地链接可解析。另测了重复件、附件配对、失败重试、单篇仅 PPT 和跨主题索引。测试在 Python 3.12 环境完成，宿主的目录权限和可运行时长仍取决于客户端。
 
 ## 已验证案例
 
@@ -66,14 +87,11 @@ python3 scripts/jats_index.py article.xml > index.json
 
 脚本依赖 Python 标准库，按 XML 对象 ID 汇总图注与引用段落。纯文本图号、跨面板引用、附表工作簿和 PDF 裁图由智能体结合原文核对。PPT 制作流程见 [SKILL.md](SKILL.md)。
 
-## 保存到 Obsidian 或腾讯 ima
+## 其他客户端
 
-> 用 paper2ppt 把这篇论文做成中文精读 PPT，同时生成 Obsidian 和腾讯 ima 知识包，保留原图、逐面板结论、原文位置及缺失材料清单。
+- **WorkBuddy**　请导入 https://github.com/lanjqiang-eng/paper2ppt/archive/refs/heads/main.zip 的完整技能包，如需我选择本地文件请打开技能导入入口，导入后检查依赖并测试文件夹入口。
+- **豆包工作**　请从 https://github.com/lanjqiang-eng/paper2ppt 导入完整技能，检查可否执行 Python 和访问本机目录，无法直接归档时请使用便携库。
+- **Kimi**　请从 https://github.com/lanjqiang-eng/paper2ppt 导入 paper2ppt，保留全部脚本、配置和资源，无法运行固定工具链时请说明限制。
+- **Codex**　使用 $skill-installer 从 https://github.com/lanjqiang-eng/paper2ppt 的 main 分支安装仓库根目录为 paper2ppt，检查依赖并运行 doctor。
 
-只想做笔记时，把要求改为「只生成知识包」。解压 ZIP，把整个论文文件夹放入 Obsidian 仓库，Markdown 通过相对路径引用同目录下 assets 文件夹中的图片。使用 ima 时，导入包内已嵌图的精读 PDF，按需再导入 Markdown。已手动安装旧版的客户端请更新整个技能目录。
-
-## 图像质量核查
-
-新版包含跨平台脚本 `scripts/figure_guard.py`。执行环境需要 PyMuPDF、Pillow 和 python-pptx。更新时导入完整技能包。用法与清单示例见 [图像质量说明](references/figure-quality.md)。
-
-> 使用 paper2ppt 生成 PPT，运行 figure_guard.py 的 place 和 check，汇报全图数、原始像素、放置 PPI 和异常项。不能执行时说明哪些检查未完成。
+客户端更新后需要重新加载新版技能。请按实际可用权限执行。仅复制说明文字的环境无法完成脚本构建。

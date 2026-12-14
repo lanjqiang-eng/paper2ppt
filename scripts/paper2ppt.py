@@ -4,7 +4,9 @@ import json
 import sqlite3
 import sys
 import tempfile
-import textwrap
+import math
+import re
+import unicodedata
 from contextlib import redirect_stdout
 from importlib import metadata
 from io import StringIO
@@ -55,7 +57,6 @@ def read_register(path):
 
 
 def inspect_pdf(path, output):
-    import re
     import fitz
     pages = []
     with fitz.open(path) as doc:
@@ -64,12 +65,15 @@ def inspect_pdf(path, output):
             mentions = re.findall(r"\b(?:Extended Data Fig(?:ure)?|Fig(?:ure)?|Table)\.?\s+S?\d+[A-Za-z]?", text, re.I)
             images = [dict(xref=im["xref"], width=im["width"], height=im["height"], box=list(im["bbox"]))
                       for im in page.get_image_info(xrefs=True)]
-            pages.append(dict(page=n, text=text, candidate_mentions=mentions, images=images))
+            vectors = page.get_cdrawings()
+            pages.append(dict(page=n, text=text, candidate_mentions=mentions, images=images,
+                              vector_paths=len(vectors), bounds=list(page.rect)))
     with output.open("x", encoding="utf-8") as handle:
         json.dump(dict(source=path.name, pages=pages), handle, ensure_ascii=False, indent=2)
 
 
-def build(register, target, mode, vault=None):
+def build(register, target, mode, vault=None, *, track=True, min_ppi=150):
+    from PIL import Image
     from pptx import Presentation
     from pptx.util import Inches, Pt
     from pptx.dml.color import RGBColor
@@ -94,10 +98,17 @@ def build(register, target, mode, vault=None):
             frame = slide.shapes.add_textbox(*map(Inches,(x,y,w,h))).text_frame
             frame.word_wrap = True
             frame.text = text
+            frame.margin_left = frame.margin_right = 0
+            frame.margin_top = frame.margin_bottom = 0
             for p in frame.paragraphs:
+                p.space_after = Pt(2)
+                p.line_spacing = 1.08
                 for run in p.runs:
                     run.font.name, run.font.size = "Microsoft YaHei", Pt(size)
                     run.font.color.rgb = RGBColor.from_string(color)
+                    if size >= 24 or p.text in ("怎么看", "正文证据"):
+                        run.font.bold = True
+                        run.font.color.rgb = RGBColor.from_string("115C66")
                     ea = OxmlElement("a:ea")
                     ea.set("typeface","Microsoft YaHei")
                     run._r.get_or_add_rPr().append(ea)
@@ -109,11 +120,35 @@ def build(register, target, mode, vault=None):
             slide.notes_slide.notes_text_frame.text = notes
             return slide
 
-        def chunks(value,width,lines):
-            wrapped = []
+        def chunks(value, width, lines):
+            # Let the presentation engine wrap runs. Split slides at sentence boundaries.
+            def length(t):
+                return sum(1 if unicodedata.east_asian_width(c) in "WFA" else .62 for c in t)
+
+            def cost(t):
+                return sum(max(1, math.ceil(length(p) / width)) for p in t.split("\n"))
+
+            pages = []
+            block = ""
             for para in value.splitlines():
-                wrapped.extend(textwrap.wrap(para,width) or [""])
-            return ["\n".join(wrapped[i:i+lines]) for i in range(0,len(wrapped),lines)]
+                if not para.strip():
+                    continue
+                parts = re.split(r"(?<=[。！？；])", para)
+                for i, part in enumerate(parts):
+                    if not part:
+                        continue
+                    sep = "\n" if block and i == 0 else ""
+                    if block and cost(block + sep + part) > lines:
+                        pages.append(block)
+                        block, sep = "", ""
+                    while cost(part) > lines:
+                        stop = width * lines
+                        pages.append(part[:stop])
+                        part = part[stop:]
+                    block += sep + part
+            if block:
+                pages.append(block)
+            return pages
 
         for part in chunks(data["summary"],44,8):
             box(page(data["title"],data["citation"]+"\n"+data["summary"]),.6,1.45,12,5,part,18)
@@ -123,25 +158,49 @@ def build(register, target, mode, vault=None):
             body = "怎么看\n"+item["guide"]+"\n\n正文证据\n"+item["findings"]
             if item.get("missing"):
                 body += "\n材料缺失："+item["missing"]
-            parts = chunks(body,19,13)
             assets = item.get("assets", [])
-            for j in range(max(len(parts),len(assets))):
-                slide = page(item["label"],notes)
+            parts = chunks(body, 18 if assets else 46, 13)
+            for j in range(max(len(parts), 1 if item.get("enlarge") else len(assets))):
+                caption = item["label"] + ("（续）" if j else "")
+                slide = page(caption, notes)
                 if assets:
                     asset = (register.parent/assets[min(j,len(assets)-1)]).resolve()
-                    placements.append(dict(slide=len(deck.slides),id=f"item-{i+1}",asset=str(asset),box=[.45,1.3,7.5,5.55]))
+                    with Image.open(asset) as im:
+                        width, height = im.size
+                    # Allow modest placement adjustment, never enlarge the source pixels.
+                    size = max(.8, min(1, max(width/7.5, height/5.55)/min_ppi)) if min_ppi > 150 else 1
+                    frame = [4.2 - 3.75*size, 4.075 - 2.775*size, 7.5*size, 5.55*size]
+                    placements.append(dict(slide=len(deck.slides),id=f"item-{i+1}",asset=str(asset),box=frame))
                 box(slide,8.12 if assets else .6,1.30,4.75 if assets else 12,5.58,parts[j] if j<len(parts) else item["label"],16)
+            if item.get("enlarge"):
+                for index, filename in enumerate(assets, 1):
+                    asset = (register.parent / filename).resolve()
+                    with Image.open(asset) as im:
+                        max_width = min(12.4, im.width / min_ppi)
+                        max_height = min(6.05, im.height / min_ppi)
+                    label = f"图版 {index}/{len(assets)}" if len(assets) > 1 else "全图"
+                    if item.get("art"):
+                        label = item["art"][index-1].get("detail") or label
+                    page(item["label"] + " · " + label, notes)
+                    frame = [(13.333-max_width)/2, .88+(6.05-max_height)/2, max_width, max_height]
+                    placements.append(dict(slide=len(deck.slides), id=f"full-{i+1}", asset=str(asset), box=frame))
             rows = item.get("table", [])
             if rows:
                 if not rows[0] or any(len(row)!=len(rows[0]) for row in rows):
                     raise ValueError("Table needs rectangular rows and a header")
                 for k in range(1,max(2,len(rows)),8):
                     section = [rows[0]]+rows[k:k+8]
-                    s = page(item["label"],notes)
+                    s = page(item["label"] + " · 表格数据",notes)
                     table = s.shapes.add_table(len(section),len(rows[0]),Inches(.55),Inches(1.4),Inches(12.2),Inches(5)).table
                     for row,values in enumerate(section):
                         for col,value in enumerate(values):
-                            table.cell(row,col).text=str(value)
+                            cell = table.cell(row, col)
+                            cell.text = str(value)
+                            cell.fill.solid()
+                            cell.fill.fore_color.rgb = RGBColor.from_string("115C66" if row == 0 else "EFF5F6")
+                            for paragraph in cell.text_frame.paragraphs:
+                                paragraph.font.size = Pt(13)
+                                paragraph.font.color.rgb = RGBColor.from_string("FFFFFF" if row == 0 else "17364B")
             ranges.append(f"{item['label']}　P{start}–{len(deck.slides)}")
         inventory = "\n".join(ranges)+"\n"+data["coverage"]
         for part in chunks(inventory,48,11):
@@ -158,7 +217,7 @@ def build(register, target, mode, vault=None):
                 process(SimpleNamespace(command="place",deck=draft,output=final,manifest=manifest))
                 log = StringIO()
                 with redirect_stdout(log):
-                    process(SimpleNamespace(command="check",deck=final,manifest=manifest,min_ppi=150))
+                    process(SimpleNamespace(command="check",deck=final,manifest=manifest,min_ppi=min_ppi))
                 report["image_checks"] = log.getvalue().splitlines()
             else:
                 deck.save(final)
@@ -173,6 +232,8 @@ def build(register, target, mode, vault=None):
                     raise ValueError("Invalid knowledge archive")
         (result/"quality.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
         result.rename(target)
+    if not track:
+        return
     from reading_list import directory, record
     try:
         record({"title": data["title"], **data.get("bibliography", {})}, directory(vault))

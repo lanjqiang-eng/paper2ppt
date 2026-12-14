@@ -1,0 +1,67 @@
+{
+  "药物研发进展/肠癌": [
+    "结直肠癌药物",
+    "肠癌药物",
+    "colorectal cancer treatment"
+  ],
+  "药物研发进展/其他癌种": [
+    "临床试验",
+    "drug development",
+    "clinical trial"
+  ],
+  "靶点综述": [
+    "靶点综述",
+    "therapeutic target",
+    "targeted therapy"
+  ],
+  "类器官综述/技术与方法": [
+    "organoid technology",
+    "干细胞",
+    "stem cell",
+    "类器官技术"
+  ],
+  "类器官综述/药效与临床预测": [
+    "predictive biomarker",
+    "treatment response",
+    "疗效预测"
+  ],
+  "器官芯片综述": [
+    "organ-on-chip",
+    "organ on a chip",
+    "microphysiological",
+    "器官芯片"
+  ],
+  "肠癌类器官研究/药物研发进展": [
+    "肠癌药筛",
+    "colorectal cancer drug"
+  ],
+  "肠癌类器官研究/模型构建": [
+    "colon organoid",
+    "colorectal organoid",
+    "结直肠癌类器官"
+  ],
+  "肠癌类器官研究/队列研究": [
+    "肠癌队列",
+    "colorectal cohort"
+  ],
+  "肠癌类器官研究/共培养": [
+    "co-culture",
+    "coculture",
+    "共培养"
+  ],
+  "肿瘤类器官研究/样本库与队列": [
+    "biobank",
+    "compendium",
+    "样本库"
+  ],
+  "肿瘤类器官研究/功能筛选": [
+    "dependency map",
+    "functional screen",
+    "功能筛选"
+  ],
+  "其他/待细分": [],
+  "药物研发进展/靶点发现": [
+    "target discovery",
+    "靶点发现"
+  ]
+}

@@ -1,17 +1,23 @@
 ---
 name: paper2ppt
-description: Turn research papers and supplementary files into editable, figure-by-figure PowerPoint decks with original visuals, Chinese legends, panel-specific findings and traceable full-text evidence. Optionally preserve the analysis as Markdown with local figures for Obsidian or an illustrated PDF for Tencent ima. Use for one or many attached papers, journal club slides, or filing illustrated notes. Recognize ordinary Chinese requests such as “这几篇帮我过一遍，组会用”, “一篇做一份”, “图都讲一下”, “顺手放进我的黑曜石/Obsidian”.
+description: 递归精读整个 PDF 文件夹，像 EndNote 一样分类管理，按主要模型归档到 Obsidian，生成逐图中文 PPT、专题索引与阅读清单。支持“整理这批文献”“把文件夹都读了”“更新文献库”“接着上次跑”等。Turn research papers and supplementary files into editable, figure-by-figure PowerPoint decks with original visuals, Chinese legends, panel-specific findings and traceable full-text evidence. Optionally preserve the analysis as Markdown with local figures for Obsidian or an illustrated PDF for Tencent ima. Use for one or many attached papers, journal club slides, or filing illustrated notes. Recognize ordinary Chinese requests such as “这几篇帮我过一遍，组会用”, “一篇做一份”, “图都讲一下”, “顺手放进我的黑曜石/Obsidian”.
 ---
 
 # Paper2PPT
 
 Produce the actual PPTX. Default to Chinese, 16:9, main items in paper order followed by Extended Data and supplements. Follow requested selections, language and templates. Use the bundled standard build in [standard-build.md](references/standard-build.md) for PPT and knowledge packages on every host. The agent prepares a reviewed register; the scripts own layout, placement, notes, export and structural validation.
 
+## 选择入口
+
+- 用户要求解读论文、处理文件夹、按主题归档、创建或续跑文献库时，优先读 [文件夹与单篇工作流](references/collection.md) 并执行 scripts/collection.py。单篇也适用。批量默认每篇一套 PPT 和 Obsidian 笔记。单篇只要求组会 PPT 时用 --ppt-only。需要归档时 **先提示并确认已选 Obsidian 库根目录，再开始扫描**。可复用用户已指定的位置，无法直写则先说明并提供便携库。用户明确不要 Obsidian 时不得写入配置的库。
+- 扫描并核对全部输入，配对附件。对每篇依次 prepare、阅读全文、填写登记表并 run。模型负责解读与语义分类，脚本负责原图提取、构建、归档、去重和链接。按主模型归入一处，跨主题引用。批次完成后为多篇共用的专题写简短综合评述，通过 index --overviews 自动生成引文链接。检查任务状态，继续未完成任务直至均有结果或具体阻塞原因。使用 [登记表示例](assets/collection-example.json) 和 [分类配置](references/topics.json)。
+- 已有旧版登记表、单独 ZIP、只做笔记、指定自定义路径或 ima 时，保留以下兼容入口。安装、更新时获取完整代码、依赖和资源，保留库和批次，运行 doctor 验证。
+
 ## Interpret the request and route every attachment
 
 Infer outputs from the whole request and conversation, including follow-ups like “这两篇也一样”. Use Chinese figure-by-figure PPT for a paper presentation or group meeting, notes for a knowledge-only request, and both when slides and notes/filing are requested. Preserve explicit scope and exclusions. A skill name or template is optional. A general question about a paper can be answered directly.
 
-For multiple uploads or local filing, follow [batch and filing](references/batch-and-filing.md). Enumerate every attachment before starting the first paper. Create one independent result and status per primary paper. Assign supplements using identifiers and contents. If a grouping is ambiguous, continue the identifiable papers and report the unresolved file. Default to separate outputs even for “都弄一下”; create a combined deck only when requested.
+For legacy batches and existing packages, follow [batch and filing](references/batch-and-filing.md). Enumerate every attachment before starting the first paper. Create one independent result and status per primary paper. Assign supplements using identifiers and contents. If a grouping is ambiguous, continue the identifiable papers and report the unresolved file. Default to separate outputs even for “都弄一下”; create a combined deck only when requested.
 
 ## Collect and index
 
