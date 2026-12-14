@@ -1,6 +1,6 @@
 ---
 name: paper2ppt
-description: 递归精读整个 PDF 文件夹，像 EndNote 一样分类管理，按主要模型归档到 Obsidian，生成逐图中文 PPT、专题索引与阅读清单。支持“整理这批文献”“把文件夹都读了”“更新文献库”“接着上次跑”等。Turn research papers and supplementary files into editable, figure-by-figure PowerPoint decks with original visuals, Chinese legends, panel-specific findings and traceable full-text evidence. Optionally preserve the analysis as Markdown with local figures for Obsidian or an illustrated PDF for Tencent ima. Use for one or many attached papers, journal club slides, or filing illustrated notes. Recognize ordinary Chinese requests such as “这几篇帮我过一遍，组会用”, “一篇做一份”, “图都讲一下”, “顺手放进我的黑曜石/Obsidian”.
+description: 递归精读整个 PDF 文件夹，像 EndNote 一样分类管理，按主要模型归档到 Obsidian，生成逐图中文 PPT、专题索引与阅读清单。支持“整理这批文献”“把文件夹都读了”“更新文献库”“接着上次跑”“修复旧库串图或重名图片”等。Turn research papers and supplementary files into editable, figure-by-figure PowerPoint decks with original visuals, Chinese legends, panel-specific findings and traceable full-text evidence. Optionally preserve the analysis as Markdown with local figures for Obsidian or an illustrated PDF for Tencent ima. Use for one or many attached papers, journal club slides, or filing illustrated notes. Recognize ordinary Chinese requests such as “这几篇帮我过一遍，组会用”, “一篇做一份”, “图都讲一下”, “顺手放进我的黑曜石/Obsidian”.
 ---
 
 # Paper2PPT
@@ -9,6 +9,8 @@ Produce the actual PPTX. Default to Chinese, 16:9, main items in paper order fol
 
 ## 选择入口
 
+- 用户反馈旧笔记重复显示同一张图、插图混用、链接指错时，先按 [图片核查与修复](references/figure-quality.md) 执行 scripts/repair_images.py。已有归档要单独核查，常规 run 会跳过完成项。仅有截图时以用户提供的原文核对图号，区分已验证现象和本机待查原因。
+- 新建归档必须使用脚本生成的独立图名、image-map.json 和本篇相对路径。批次结束运行图片核查，报告跨文献内容重复和无法验证的条目。禁止在整个库按相同图号或文件名搜索图片来填补缺失。
 - 用户要求解读论文、处理文件夹、按主题归档、创建或续跑文献库时，优先读 [文件夹与单篇工作流](references/collection.md) 并执行 scripts/collection.py。单篇也适用。批量默认每篇一套 PPT 和 Obsidian 笔记。单篇只要求组会 PPT 时用 --ppt-only。需要归档时 **先提示并确认已选 Obsidian 库根目录，再开始扫描**。可复用用户已指定的位置，无法直写则先说明并提供便携库。用户明确不要 Obsidian 时不得写入配置的库。
 - 扫描并核对全部输入，配对附件。对每篇依次 prepare、阅读全文、填写登记表并 run。模型负责解读与语义分类，脚本负责原图提取、构建、归档、去重和链接。按主模型归入一处，跨主题引用。批次完成后为多篇共用的专题写简短综合评述，通过 index --overviews 自动生成引文链接。检查任务状态，继续未完成任务直至均有结果或具体阻塞原因。使用 [登记表示例](assets/collection-example.json) 和 [分类配置](references/topics.json)。
 - 已有旧版登记表、单独 ZIP、只做笔记、指定自定义路径或 ima 时，保留以下兼容入口。安装、更新时获取完整代码、依赖和资源，保留库和批次，运行 doctor 验证。

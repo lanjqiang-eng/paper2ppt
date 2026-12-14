@@ -14,6 +14,7 @@ from zipfile import ZipFile
 from catalog import (ROOT, RECEIPT, catalog, check_entry, describe, link, locked,
                      note_header, read, rebuild, save, topic_path, within)
 from masters import MIN_PPI, prepare_art, sha
+from image_links import MAP, image_map, verify
 from paper2ppt import build, environment, inspect_pdf
 from workflow import inventory, safe_part
 from reading_list import record_many
@@ -251,9 +252,12 @@ def publish(request, sources, work, job, dest, mode, entries):
             assets = book / "assets"
             if assets.exists():
                 assets.rename(result / "assets")
-            actual = {f.name: sha(f) for f in (result / "assets").glob("*")}
-            if actual != expected_hashes(data, audits):
+            mapping = read(book / MAP)
+            approved = [{k: row[k] for k in ("label", "number", "part", "path", "sha256")}
+                        for row in audits]
+            if mapping != image_map(entry["source"], approved):
                 raise ValueError("The note and the approved masters differ")
+            (book / MAP).rename(result / MAP)
             archive.unlink()
             pdf = result / f"{name}.pdf"
             shutil.copyfile(sources["main"], pdf)
@@ -269,6 +273,7 @@ def publish(request, sources, work, job, dest, mode, entries):
                    for p in [entry["topic"], *entry["related_topics"]]]
             note.write_text(note_header(entry) + " · ".join(nav) + "\n\n" + " · ".join(links)
                             + "\n\n" + body, encoding="utf-8")
+            verify(result, note.read_text(encoding="utf-8"), mapping)
         entry["files"] = [f.relative_to(result).as_posix() for f in result.rglob("*") if f.is_file()]
         save(result / RECEIPT, entry)
         result.rename(final)
@@ -277,14 +282,6 @@ def publish(request, sources, work, job, dest, mode, entries):
     return dict(status="已生成" if mode == "ppt" else "已归档", output=str(final), done=True,
                 items=len(data["expected"]), missing=quality["missing"], masters=len(audits),
                 warnings=[a["label"] for a in audits if a["source_warning"]])
-
-
-def expected_hashes(data, audits):
-    hashes = iter(a["sha256"] for a in audits)
-    names = [(f"item-{n:03}-{j}{Path(file).suffix}", next(hashes))
-             for n, item in enumerate(data["items"], 1)
-             for j, file in enumerate(item["assets"], 1)]
-    return dict(names)
 
 
 def run(args, rows, config):

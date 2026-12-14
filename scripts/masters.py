@@ -1,19 +1,13 @@
 """Produce uncropped masters from reviewed PDF regions or supplied publisher art."""
-import hashlib
 from contextlib import ExitStack
-from pathlib import Path
 
 import fitz
 from PIL import Image
 
 from catalog import save, within
+from image_links import filename, paper_key, sha
 
 MIN_PPI = 200
-
-
-def sha(path):
-    with path.open("rb") as f:
-        return hashlib.file_digest(f, "sha256").hexdigest()
 
 
 def pdf_art(doc, spec, path):
@@ -51,9 +45,22 @@ def pdf_art(doc, spec, path):
     return target, layers
 
 
+def orient(target, spec, base):
+    if not spec.get("clockwise"):
+        return target
+    turn = {90: Image.Transpose.ROTATE_270, 180: Image.Transpose.ROTATE_180,
+            270: Image.Transpose.ROTATE_90}[spec["clockwise"]]
+    with Image.open(target) as im:
+        turned = im.transpose(turn)
+    output = base.with_suffix(".png")
+    turned.save(output)
+    return output
+
+
 def prepare_art(data, sources, review_dir, stage):
     """sources maps task IDs to original, hash-checked files."""
     audit = []
+    key = paper_key(data)
     with ExitStack() as stack:
         docs = {}
         for n, item in enumerate(data["items"], 1):
@@ -69,7 +76,7 @@ def prepare_art(data, sources, review_dir, stage):
             for j, spec in enumerate(specs, 1):
                 if spec.get("verified") is not True or (j == 1 and spec.get("detail")):
                     raise ValueError("Verify the first full image and every subsequent asset against the source")
-                base = stage / f"master-{n:03}-{j}"
+                base = stage / f"{key}-{n:03}-{j}"
                 if "publisher_file" in spec:
                     original = within(review_dir, spec["publisher_file"])
                     if original.suffix.lower() not in {".png", ".jpeg", ".jpg"} or not spec.get("origin"):
@@ -82,13 +89,7 @@ def prepare_art(data, sources, review_dir, stage):
                     if ref not in docs:
                         docs[ref] = stack.enter_context(fitz.open(sources[ref]))
                     target, layers = pdf_art(docs[ref], spec, base)
-                if spec.get("clockwise"):
-                    turn = {90: Image.Transpose.ROTATE_270, 180: Image.Transpose.ROTATE_180,
-                            270: Image.Transpose.ROTATE_90}[spec["clockwise"]]
-                    with Image.open(target) as im:
-                        turned = im.transpose(turn)
-                    target = base.with_suffix(".png")
-                    turned.save(target)
+                target = orient(target, spec, base)
                 with Image.open(target) as im:
                     im.load()
                     width, height = im.size
@@ -96,9 +97,12 @@ def prepare_art(data, sources, review_dir, stage):
                         raise ValueError("Blank master: " + item["label"])
                 if max(width / 7.5, height / 5.55) < MIN_PPI * 0.8:
                     raise ValueError("Insufficient pixels at readable size: " + item["label"])
-                paths.append(target.name)
+                digest = sha(target)
+                name = filename(key, item["label"], n, j, digest, target.suffix)
+                target.rename(stage / name)
+                paths.append(name)
                 audit.append(dict(label=item["label"], source=spec, width=width, height=height,
-                                  sha256=sha(target), layers=layers,
+                                  sha256=digest, layers=layers, number=n, part=j, path="assets/" + name,
                                   source_warning=any(r["source_ppi"] < MIN_PPI for r in layers)))
             item["assets"] = paths
     save(stage / "register.json", data)

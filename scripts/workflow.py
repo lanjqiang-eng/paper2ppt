@@ -10,6 +10,7 @@ from pathlib import Path, PureWindowsPath
 from zipfile import ZipFile, BadZipFile
 
 from paper2ppt import build
+from image_links import LEGACY, MAP, verify, write_map
 
 
 def safe_part(part):
@@ -81,6 +82,17 @@ def file_notes(archive, vault, folder, tags):
         body = note.read_text(encoding="utf-8")
         if body.startswith("---"):
             raise ValueError("Existing YAML metadata requires review before import")
+        if (project / MAP).is_file():
+            verify(project, body, json.loads((project / MAP).read_text(encoding="utf-8")))
+        elif any(LEGACY.fullmatch(p.name) for p in (project / "assets").glob("*")):
+            from repair_images import legacy_rows, rewrite
+            mapping = legacy_rows(project, body)
+            body, _ = rewrite(body, mapping)
+            for row in mapping["images"]:
+                target = project / row["path"]
+                old = f"item-{row['number']:03}-{row['part']}{target.suffix}"
+                shutil.copyfile(project / "assets" / old, target)
+            write_map(project, mapping)
         labels = list(dict.fromkeys(["paper2ppt", "论文精读", "状态/已归档", *tags]))
         if any(not re.fullmatch(r'[\w/-]+', t) for t in labels):
             raise ValueError("Use topic tags without spaces or #")

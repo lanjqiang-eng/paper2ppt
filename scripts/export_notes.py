@@ -7,6 +7,8 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 from xml.sax.saxutils import escape
 
+from image_links import image_map, image_record, paper_key, sha, verify, write_map
+
 
 def export(register, output, include_pdf=False):
     src = register.resolve().parent
@@ -20,6 +22,8 @@ def export(register, output, include_pdf=False):
         root = Path(temp) / slug
         (root / "assets").mkdir(parents=True)
         blocks = []
+        key = paper_key(data)
+        images = []
 
         def add(kind, value):
             if not isinstance(value, str) or not value.strip():
@@ -36,9 +40,11 @@ def export(register, output, include_pdf=False):
                 asset = (src / filename).resolve()
                 if not asset.is_relative_to(src) or asset.suffix.lower() not in {".png", ".jpg", ".jpeg"}:
                     raise ValueError(f"Expected a local PNG or JPEG: {filename}")
-                dest = root / "assets" / f"item-{n:03}-{j}{asset.suffix.lower()}"
+                row = image_record(key, item["label"], n, j, sha(asset), asset.suffix)
+                images.append(row)
+                dest = root / row["path"]
                 dest.write_bytes(asset.read_bytes())
-                add("image", dest.relative_to(root).as_posix())
+                add("image", "./" + row["path"])
             if item.get("table"):
                 rows = item["table"]
                 table = ["| " + " | ".join(str(c).replace("|", "&#124;").replace("\n", " ") for c in row)
@@ -47,8 +53,8 @@ def export(register, output, include_pdf=False):
                 add("text", "\n".join(table))
             if item.get("missing"):
                 add("text", "缺失材料　" + item["missing"])
-            for label, key in [("读图说明", "guide"), ("正文证据", "findings"), ("原文位置", "source")]:
-                add("text", label + "　" + item[key].strip() if item[key].strip() else "")
+            for label, field in [("读图说明", "guide"), ("正文证据", "findings"), ("原文位置", "source")]:
+                add("text", label + "　" + item[field].strip() if item[field].strip() else "")
         add("heading", "覆盖清单与缺失材料")
         add("text", data["coverage"])
         md = []
@@ -57,7 +63,11 @@ def export(register, output, include_pdf=False):
                 md.append(f"![{Path(value).stem}]({value})")
             else:
                 md.append({"title": "# ", "heading": "## ", "text": ""}[kind] + value)
-        (root / f"{slug}.md").write_text("\n\n".join(md) + "\n", encoding="utf-8")
+        note = root / f"{slug}.md"
+        note.write_text("\n\n".join(md) + "\n", encoding="utf-8")
+        mapping = image_map(key, images)
+        verify(root, note.read_text(encoding="utf-8"), mapping)
+        write_map(root, mapping)
         if include_pdf:
             render_pdf(root / f"{slug}.pdf", blocks, root)
         with ZipFile(output, "x", compression=ZIP_DEFLATED) as archive:
